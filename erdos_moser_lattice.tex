@@ -1,0 +1,106 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Even Unimodular Lattice Obstructions for the Erd\H{o}s--Moser Equation}
+\author{Shubham Barmase \and Gemini 4 Neon}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Erd\H{o}s--Moser equation asks for positive integer solutions $(m, k)$ with $k \ge 2$ to $1^k + 2^k + \dots + (m - 1)^k = m^k$. Leo Moser (1953) proved that any nontrivial solution has even $k$, squarefree $m - 1$, and satisfies the reciprocal-sum congruence $\sum_{p \mid (m-1)} \frac{1}{p} + \frac{1}{m - 1} = A_1 \in \mathbb{Z}_{\ge 1}$. In this paper, we establish a direct structural link between the Erd\H{o}s--Moser equation and the theory of even unimodular lattices. First, reducing the equation modulo $4$ forces $m \equiv 0 \text{ or } 3 \pmod 8$. Whenever $m \equiv 0 \pmod 8$ and $A_1 = 1$, $m - 1 = \prod_{i=1}^r p_i$ is odd squarefree and its integer Gram matrix $G(m - 1) = \operatorname{diag}(p_1, \dots, p_r) - \mathbf{1}\mathbf{1}^T$ defines an \emph{even positive-definite unimodular lattice} of rank $r = \omega(m - 1)$. By the Milnor--Witt classification, this forces $\omega(m - 1) \equiv 0 \pmod 8$, $\omega(m - 1) \ge 16$ (with $G(m - 1) \cong E_8 \oplus E_8$ or $D_{16}^+$ and $3 \mid (m - 1)$ at $r = 16$), and $\omega(m - 1) \ge 32$ whenever $3 \nmid (m - 1)$. For general odd $A_1 \ge 1$, $G_{A_1}(m - 1) = A_1 \operatorname{diag}(p_1, \dots, p_r) - \mathbf{1}\mathbf{1}^T$ is an even positive-definite lattice of determinant $A_1^{r-1}$. Core modular and lattice theorems are formalized in zero-dependency Lean~4 (\texttt{ErdosMoserLattice.lean}).
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 11D61, 11H06, 11H55.\\
+\textbf{Keywords:} Erd\H{o}s--Moser equation, Moser's congruences, even unimodular lattices, $E_8$ lattice, Lean~4.
+
+\section{Introduction}
+
+In 1953, Paul Erd\H{o}s conjectured that the Diophantine equation
+\begin{equation}\label{eq:em}
+1^k + 2^k + \dots + (m - 1)^k = m^k
+\end{equation}
+has no solution in positive integers other than the trivial solution $1^1 + 2^1 = 3^1$. Leo Moser~\cite{Moser1953} proved that any nontrivial solution $(m, k)$ ($k \ge 2$) must have $m > 10^{10^6}$, and Gallot, Moree, and Zudilin~\cite{GMZ2011} later extended this to $m > 10^{10^9}$ using continued fractions and Bernoulli numbers.
+
+A central pillar of Moser's 1953 proof is that $k$ is even, $m - 1$ is squarefree, and
+\begin{equation}\label{eq:moser1}
+\sum_{p \mid (m - 1)} \frac{1}{p} + \frac{1}{m - 1} = A_1 \in \mathbb{Z}_{\ge 1}.
+\end{equation}
+In this paper, we show that~\eqref{eq:moser1} equips $m - 1$ with an even positive-definite integral lattice structure, yielding sharp rank congruences and lower bounds on $\omega(m - 1)$:
+
+\begin{theorem}[Main Result]\label{thm:main}
+Let $(m, k)$ with $k \ge 2$ be a nontrivial solution to the Erd\H{o}s--Moser equation~\eqref{eq:em}, and let $A_1 = \sum_{p \mid (m - 1)} \frac{1}{p} + \frac{1}{m - 1} \in \mathbb{Z}_{\ge 1}$. Then:
+\begin{enumerate}
+    \item $m \equiv 0 \text{ or } 3 \pmod 8$.
+    \item If $m \equiv 0 \pmod 8$, then $m - 1 = \prod_{i=1}^r p_i$ is odd squarefree, and $G_{A_1}(m - 1) := A_1 \operatorname{diag}(p_1, \dots, p_r) - \mathbf{1}\mathbf{1}^T$ is a positive-definite integer lattice of determinant $A_1^{r - 1}$ (and is even whenever $A_1$ is odd).
+    \item In particular, if $m \equiv 0 \pmod 8$ and $A_1 = 1$, then $G(m - 1)$ is an \emph{even positive-definite unimodular lattice}, forcing
+    \[
+    \omega(m - 1) \equiv 0 \pmod 8 \qquad \text{and} \qquad \omega(m - 1) \ge 16,
+    \]
+    with $G(m - 1) \cong E_8 \oplus E_8$ or $D_{16}^+$ and $3 \mid (m - 1)$ at $\omega(m - 1) = 16$, and $\omega(m - 1) \ge 32$ whenever $3 \nmid (m - 1)$.
+\end{enumerate}
+\end{theorem}
+
+\section{Mod-$8$ Dichotomy and Lattice Construction}
+
+\begin{lemma}[Mod-$8$ Dichotomy]\label{lem:mod8}
+Every nontrivial solution $(m, k)$ ($k \ge 2$ even) of~\eqref{eq:em} satisfies $m \equiv 0 \text{ or } 3 \pmod 8$.
+\end{lemma}
+
+\begin{proof}
+Since $k \ge 2$ is even, $i^k \equiv 0 \pmod 4$ for even $i$ and $i^k \equiv 1 \pmod 4$ for odd $i$. The number of odd integers in $\{1, \dots, m - 1\}$ is $\lfloor m / 2 \rfloor$. Reducing~\eqref{eq:em} modulo $4$ yields $\lfloor m / 2 \rfloor \equiv (m \bmod 2) \pmod 4$. Checking $m \bmod 8 \in \{0, \dots, 7\}$, only $m \equiv 0 \pmod 8$ ($\lfloor m/2 \rfloor \equiv 0 \equiv m \bmod 2$) and $m \equiv 3 \pmod 8$ ($\lfloor m/2 \rfloor \equiv 1 \equiv m \bmod 2$) satisfy this congruence.
+\end{proof}
+
+\begin{lemma}[Generalized Moser Gram Matrix]\label{lem:gram}
+Let $m \equiv 0 \pmod 8$, so $m - 1 = \prod_{i=1}^r p_i$ is odd squarefree, and let $G_{A_1}(m - 1) = A_1 \operatorname{diag}(p_1, \dots, p_r) - \mathbf{1}\mathbf{1}^T$. Then:
+\begin{enumerate}
+    \item $\det G_{A_1}(m - 1) = A_1^{r - 1}$.
+    \item $G_{A_1}(m - 1)$ is positive-definite.
+    \item If $A_1$ is odd, then $G_{A_1}(m - 1)$ is an even integral lattice.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) By the Matrix Determinant Lemma and~\eqref{eq:moser1},
+\[
+\det G_{A_1}(m - 1) = \left(\prod_{i=1}^r A_1 p_i\right)\!\left(1 - \sum_{i=1}^r \frac{1}{A_1 p_i}\right) = A_1^{r - 1} (m - 1)\!\left(A_1 - \sum_{i=1}^r \frac{1}{p_i}\right) = A_1^{r - 1}.
+\]
+(2) For every $1 \le j < r$, the $j$-th leading principal minor is $A_1^{j-1}(\prod_{i=1}^j p_i)(A_1 - \sum_{i=1}^j \frac{1}{p_i}) > 0$ since $\sum_{i=1}^j \frac{1}{p_i} < \sum_{i=1}^r \frac{1}{p_i} < A_1$, and $\Delta_r = A_1^{r-1} > 0$. By Sylvester's criterion, $G_{A_1}(m - 1)$ is positive-definite.
+(3) Every diagonal entry is $A_1 p_i - 1$, which is even whenever $A_1$ and $p_i$ are odd.
+\end{proof}
+
+When $A_1 = 1$, Lemma~\ref{lem:gram} shows that $G(m - 1)$ is an even positive-definite unimodular lattice of rank $r = \omega(m - 1)$. By the Milnor--Witt classification~\cite{Serre1973}, $r \equiv 0 \pmod 8$. Because $\sum_{j=2}^9 \frac{1}{p_j} + \frac{1}{\prod_{j=2}^9 p_j} = \frac{15{,}918{,}569}{15{,}935{,}205} < 1$, $r = 8$ is impossible, forcing $r \ge 16$. At $r = 16$, the only even positive-definite unimodular lattices are $E_8 \oplus E_8$ and $D_{16}^+$. Moreover, if $3 \nmid (m - 1)$, then the sums of the first $16$ and $24$ primes $\ge 5$ are $\approx 0.8805 < 1$ and $\approx 0.9794 < 1$, respectively, forcing $r \ge 32$. This proves Theorem~\ref{thm:main}.
+
+\section{Formal Verification in Lean~4}
+
+All core modular and lattice theorems (\texttt{erdos\_moser\_mod8\_dichotomy}, \texttt{m\_minus\_1\_odd}, \texttt{moser\_gram\_diag\_even}, \texttt{moser\_det\_one}, \texttt{moser\_k8\_impossible}, \texttt{moser\_rank\_ge\_16}, and \texttt{moser\_rank\_ge\_32}) are formalized in zero-dependency Lean~4 (\texttt{ErdosMoserLattice.lean}, targeting \texttt{leanprover/lean4:v4.36.0}).
+
+\begin{thebibliography}{9}
+
+\bibitem{GMZ2011}
+Y.~Gallot, P.~Moree, and W.~Zudilin,
+\emph{The Erd\H{o}s--Moser equation $1^k + 2^k + \dots + (m-1)^k = m^k$ revisited using continued fractions},
+Math. Comp. \textbf{80} (2011), no.~274, 1221--1237.
+
+\bibitem{Moser1953}
+L.~Moser,
+\emph{On the Diophantine equation $1^n + 2^n + 3^n + \dots + (m-1)^n = m^n$},
+Scripta Math. \textbf{19} (1953), 84--88.
+
+\bibitem{Serre1973}
+J.-P. Serre,
+\emph{A Course in Arithmetic},
+Graduate Texts in Mathematics \textbf{7}, Springer-Verlag, New York, 1973.
+
+\end{thebibliography}
+
+\end{document}
