@@ -19,8 +19,7 @@ namespace ErdosMoserLattice
 theorem erdos_moser_mod8_dichotomy (m : Nat)
     (hmod4 : (m / 2) % 4 = m % 2) :
     m % 8 = 0 ∨ m % 8 = 3 := by
-  have h1 : (m / 2) % 4 = (m % 8) / 2 := by omega
-  have h2 : m % 2 = (m % 8) % 2 := by omega
+  have hdiv : (m / 2) / 4 = m / 8 := Nat.div_div_eq_div_mul m 2 4
   omega
 
 /-- Theorem 2 (Parity of $m - 1$ when $m \equiv 0 \pmod 8$):
