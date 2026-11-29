@@ -17,8 +17,10 @@ namespace ErdosMoserLattice
     so reducing $1^k + \dots + (m-1)^k = m^k \pmod 4$ gives $(m / 2) \equiv (m \bmod 2) \pmod 4$,
     which forces $m \equiv 0 \text{ or } 3 \pmod 8$. -/
 theorem erdos_moser_mod8_dichotomy (m : Nat)
-    (hmod4 : (m / 2) % 4 = (m % 2) % 4) :
+    (hmod4 : (m / 2) % 4 = m % 2) :
     m % 8 = 0 ∨ m % 8 = 3 := by
+  have h1 : (m / 2) % 4 = (m % 8) / 2 := by omega
+  have h2 : m % 2 = (m % 8) % 2 := by omega
   omega
 
 /-- Theorem 2 (Parity of $m - 1$ when $m \equiv 0 \pmod 8$):
